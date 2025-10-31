@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Checkout | ShopSmart</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #f6f8fb;
+        margin: 0;
+      }
+      nav {
+        background: #1e90ff;
+        color: #fff;
+        padding: 14px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .container {
+        max-width: 900px;
+        margin: 28px auto;
+        padding: 20px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 20px;
+        align-items: start;
+      }
+      .card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      }
+      h2 {
+        margin: 0 0 12px;
+        color: #123;
+      }
+      .cart-item {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .cart-item img {
+        width: 72px;
+        height: 72px;
+        object-fit: cover;
+        border-radius: 8px;
+      }
+      .cart-item .meta {
+        font-size: 14px;
+        color: #333;
+      }
+      label {
+        display: block;
+        margin: 10px 0 6px;
+        font-weight: 600;
+        color: #1e3d7b;
+      }
+      input[type="text"],
+      input[type="tel"],
+      textarea,
+      select {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        font-size: 14px;
+      }
+      textarea {
+        min-height: 80px;
+        resize: vertical;
+      }
+      .row {
+        display: flex;
+        gap: 12px;
+      }
+      .row .col {
+        flex: 1;
+      }
+      .pay-btn {
+        background: #28a745;
+        color: white;
+        border: none;
+        padding: 12px 18px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 700;
+      }
+      .small-muted {
+        color: #666;
+        font-size: 13px;
+        margin-top: 6px;
+      }
+      .total {
+        font-size: 20px;
+        font-weight: 700;
+        color: #111;
+        margin-top: 8px;
+      }
+      .fake-card {
+        background: #f1f5f9;
+        padding: 12px;
+        border-radius: 8px;
+        margin-top: 12px;
+      }
+      .center {
+        text-align: center;
+      }
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="logo" style="font-weight: 700">🛍️ ShopSmart</div>
+      <div>
+        <a href="cart.html" style="color: #fff; text-decoration: none"
+          >🛒 Cart</a
+        >
+      </div>
+    </nav>
+
+    <div class="container">
+      <div class="grid">
+        <!-- LEFT: Billing / Address / Payment -->
+        <div class="card" id="leftCard">
+          <h2>Shipping & Payment</h2>
+
+          <label for="fullname">Full name</label>
+          <input id="fullname" type="text" placeholder="Jane Doe" />
+
+          <div class="row">
+            <div class="col">
+              <label for="phone">Phone</label>
+              <input id="phone" type="tel" placeholder="+91 98765 43210" />
+            </div>
+            <div class="col">
+              <label for="country">Country</label>
+              <select id="country">
+                <option value="India">India</option>
+                <option value="USA">USA</option>
+                <option value="UK">United Kingdom</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="address">Address</label>
+          <textarea
+            id="address"
+            placeholder="Street, City, State, ZIP / Pincode"
+          ></textarea>
+
+          <label for="notes">Order notes (optional)</label>
+          <textarea
+            id="notes"
+            placeholder="Gift note, delivery instructions..."
+          ></textarea>
+
+          <h3 style="margin-top: 18px">Payment</h3>
+          <p class="small-muted">
+            This site uses a fake payment simulator for demo. Enter any
+            card-like numbers to simulate.
+          </p>
+
+          <div class="fake-card">
+            <label for="cardnum">Card number</label>
+            <input id="cardnum" type="text" placeholder="4242 4242 4242 4242" />
+            <div class="row" style="margin-top: 10px">
+              <div class="col">
+                <label for="exp">Expiry</label>
+                <input id="exp" type="text" placeholder="MM/YY" />
+              </div>
+              <div class="col">
+                <label for="cvv">CVV</label>
+                <input id="cvv" type="text" placeholder="123" />
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 18px">
+            <button id="payBtn" class="pay-btn">Pay & Place Order</button>
+            <p id="checkoutMsg" class="small-muted"></p>
+          </div>
+        </div>
+
+        <!-- RIGHT: Order summary -->
+        <aside class="card" id="summaryCard">
+          <h2>Order Summary</h2>
+          <div id="summaryList"></div>
+          <div class="total" id="summaryTotal">Total: $0.00</div>
+          <div class="small-muted center" style="margin-top: 10px">
+            You will be redirected after a successful payment.
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <script>
+      // 🗣️ Voice function
+      function speakMessage(text) {
+        if ("speechSynthesis" in window) {
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = "en-US";
+          window.speechSynthesis.speak(utterance);
+        }
+      }
+
+      // Load cart and display summary
+      const cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const summaryList = document.getElementById("summaryList");
+      const summaryTotal = document.getElementById("summaryTotal");
+
+      function formatPrice(p) {
+        return parseFloat(String(p).replace(/[^0-9.-]+/g, "")) || 0;
+      }
+
+      if (cart.length === 0) {
+        summaryList.innerHTML =
+          "<p>Your cart is empty. <a href='index.html'>Go shopping</a></p>";
+        document.getElementById("payBtn").disabled = true;
+
+        // 🎤 Voice: empty cart
+        speakMessage(
+          "Your cart is empty. Please add some products to proceed."
+        );
+      } else {
+        let total = 0;
+        cart.forEach((it) => {
+          const price = formatPrice(it.price);
+          total += price;
+          const el = document.createElement("div");
+          el.className = "cart-item";
+          el.innerHTML = `
+        <img src="${it.image}" alt="${it.name}" />
+        <div class="meta">
+          <div style="font-weight:700">${it.name}</div>
+          <div style="color:#666">${it.price} • ${it.category}</div>
+        </div>
+      `;
+          summaryList.appendChild(el);
+        });
+        summaryTotal.textContent = "Total: $" + total.toFixed(2);
+        document.getElementById("payBtn").disabled = false;
+      }
+
+      // Payment simulation
+      const payBtn = document.getElementById("payBtn");
+      const checkoutMsg = document.getElementById("checkoutMsg");
+
+      function validateForm() {
+        const fullname = document.getElementById("fullname").value.trim();
+        const phone = document.getElementById("phone").value.trim();
+        const address = document.getElementById("address").value.trim();
+        const cardnum = document.getElementById("cardnum").value.trim();
+        const exp = document.getElementById("exp").value.trim();
+        const cvv = document.getElementById("cvv").value.trim();
+
+        if (!fullname || !phone || !address) {
+          const msg = "Please fill in name, phone, and address.";
+          checkoutMsg.textContent = msg;
+          speakMessage(msg);
+          return false;
+        }
+        if (!cardnum || !exp || !cvv) {
+          const msg = "Please enter payment details to proceed.";
+          checkoutMsg.textContent = msg;
+          speakMessage(msg);
+          return false;
+        }
+        if (cardnum.replace(/\s/g, "").length < 12) {
+          const msg = "Card number looks invalid.";
+          checkoutMsg.textContent = msg;
+          speakMessage(msg);
+          return false;
+        }
+        return true;
+      }
+
+      payBtn.onclick = () => {
+        checkoutMsg.textContent = "";
+        if (!validateForm()) return;
+
+        payBtn.disabled = true;
+        payBtn.textContent = "Processing payment...";
+        checkoutMsg.textContent = "Connecting to payment gateway...";
+        speakMessage("Processing your payment. Please wait.");
+
+        setTimeout(() => {
+          const success = Math.random() > 0.08; // 92% success rate
+          if (!success) {
+            const msg = "Payment failed. Try again or use another card.";
+            checkoutMsg.textContent = msg;
+            speakMessage(msg);
+            payBtn.disabled = false;
+            payBtn.textContent = "Pay & Place Order";
+            return;
+          }
+
+          // Success case
+          const orderId = "ORD-" + Date.now();
+          const fullname = document.getElementById("fullname").value.trim();
+          const phone = document.getElementById("phone").value.trim();
+          const address = document.getElementById("address").value.trim();
+          const notes = document.getElementById("notes").value.trim();
+
+          const order = {
+            id: orderId,
+            createdAt: new Date().toISOString(),
+            user: localStorage.getItem("loggedInUser") || "guest",
+            fullname,
+            phone,
+            address,
+            notes,
+            items: cart,
+            total: summaryTotal.textContent.replace("Total: ", ""),
+          };
+
+          const orders = JSON.parse(localStorage.getItem("orders") || "[]");
+          orders.push(order);
+          localStorage.setItem("orders", JSON.stringify(orders));
+          localStorage.removeItem("cart");
+
+          payBtn.textContent = "Payment successful!";
+          const successMsg =
+            "Thank you so much for your purchase! We’re waiting for your next order.";
+          checkoutMsg.textContent = "Order placed successfully. Redirecting...";
+          speakMessage(successMsg);
+
+          setTimeout(() => {
+            window.location.href = "order-success.html";
+          }, 2000);
+        }, 1500);
+      };
+    </script>
+  </body>
+</html>

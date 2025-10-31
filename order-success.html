@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Order Success | ShopSmart</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #f6f8fb;
+        margin: 0;
+        padding: 0;
+      }
+      .wrap {
+        max-width: 800px;
+        margin: 60px auto;
+        padding: 24px;
+      }
+      .card {
+        background: #fff;
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      }
+      .center {
+        text-align: center;
+      }
+      .items {
+        margin-top: 18px;
+      }
+      .item {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .item img {
+        width: 72px;
+        height: 72px;
+        object-fit: cover;
+        border-radius: 8px;
+      }
+      .btn {
+        display: inline-block;
+        padding: 10px 16px;
+        background: #1e90ff;
+        color: #fff;
+        border-radius: 10px;
+        text-decoration: none;
+        margin-top: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card center" id="successCard">
+        <h1>🎉 Order Confirmed!</h1>
+        <p id="orderId" style="font-weight: 700"></p>
+        <p id="orderUser" class="small-muted"></p>
+
+        <div id="orderDetails" class="items"></div>
+
+        <a href="index.html" class="btn">Back to Shop</a>
+        <a
+          href="wishlist.html"
+          class="btn"
+          style="background: #ff6b6b; margin-left: 8px"
+          >View Wishlist</a
+        >
+      </div>
+    </div>
+
+    <script>
+      const lastOrderId = localStorage.getItem("lastOrderId");
+      const orders = JSON.parse(localStorage.getItem("orders") || "[]");
+      const order =
+        orders.find((o) => o.id === lastOrderId) || orders[orders.length - 1];
+
+      const successCard = document.getElementById("successCard");
+
+      if (!order) {
+        successCard.innerHTML =
+          "<h2>No recent order found.</h2><a href='index.html' class='btn'>Back to shop</a>";
+        speakMessage("No recent order found. Please go back to the shop.");
+      } else {
+        document.getElementById("orderId").textContent = `Order # ${order.id}`;
+        document.getElementById("orderUser").textContent = `Placed by: ${
+          order.user
+        } on ${new Date(order.createdAt).toLocaleString()}`;
+
+        const details = document.getElementById("orderDetails");
+        order.items.forEach((it) => {
+          const div = document.createElement("div");
+          div.className = "item";
+          div.innerHTML = `
+        <img src="${it.image}" alt="${it.name}" />
+        <div>
+          <div style="font-weight:700">${it.name}</div>
+          <div style="color:#666">${it.price}</div>
+        </div>`;
+          details.appendChild(div);
+        });
+
+        const totalDiv = document.createElement("div");
+        totalDiv.style.marginTop = "12px";
+        totalDiv.style.fontWeight = "700";
+        totalDiv.textContent = "Total paid: " + order.total;
+        details.appendChild(totalDiv);
+
+        // 🗣️ Voice Assistant Speaks
+        const msg = `Thank you so much for your purchase! 
+    Your order ID is ${order.id}. 
+    The total amount paid is ${order.total}. 
+    We look forward to your next order.`;
+
+        speakMessage(msg);
+      }
+
+      // 🔊 Voice speaking function
+      function speakMessage(text) {
+        if ("speechSynthesis" in window) {
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = "en-US";
+          utter.rate = 1;
+          utter.pitch = 1;
+          speechSynthesis.cancel(); // Stop any previous speech
+          speechSynthesis.speak(utter);
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | ShopSmart</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background: linear-gradient(135deg, #74ebd5, #acb6e5);
+        font-family: "Poppins", sans-serif;
+      }
+      .login-container {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        width: 350px;
+        text-align: center;
+      }
+      .login-container h2 {
+        margin-bottom: 20px;
+        color: #333;
+      }
+      .login-container input {
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        border: 1px solid #ccc;
+        border-radius: 10px;
+      }
+      .login-container button {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        background: #007bff;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      .login-container button:hover {
+        background: #0056b3;
+      }
+      .login-container p {
+        margin-top: 10px;
+        font-size: 14px;
+      }
+      .login-container a {
+        color: #007bff;
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-container">
+      <h2>Welcome to ShopSmart</h2>
+      <input type="text" id="username" placeholder="Enter Username" />
+      <input type="password" id="password" placeholder="Enter Password" />
+      <button id="loginBtn">Login</button>
+      <p>Don't have an account? <a href="#" id="registerLink">Register</a></p>
+    </div>
+
+    <script>
+      const loginBtn = document.getElementById("loginBtn");
+      const registerLink = document.getElementById("registerLink");
+
+      // Handle login
+      loginBtn.addEventListener("click", () => {
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value.trim();
+
+        if (!username || !password) {
+          alert("Please fill in both fields.");
+          return;
+        }
+
+        const storedUser = JSON.parse(localStorage.getItem("shopSmartUser"));
+
+        if (!storedUser) {
+          alert("No account found. Please register first.");
+          return;
+        }
+
+        if (
+          username === storedUser.username &&
+          password === storedUser.password
+        ) {
+          localStorage.setItem("loggedInUser", username);
+          alert("Login successful! Redirecting...");
+          window.location.href = "index.html";
+        } else {
+          alert("Incorrect username or password.");
+        }
+      });
+
+      // Handle registration
+      registerLink.addEventListener("click", () => {
+        const username = prompt("Choose a username:");
+        const password = prompt("Choose a password:");
+
+        if (username && password) {
+          localStorage.setItem(
+            "shopSmartUser",
+            JSON.stringify({ username, password })
+          );
+          alert("Registration successful! You can now log in.");
+        } else {
+          alert("Both fields are required for registration.");
+        }
+      });
+    </script>
+  </body>
+</html>
